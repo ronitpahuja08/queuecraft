@@ -13,6 +13,12 @@ export class InMemoryJobRepository implements JobRepository {
   }
 
   public async list(filter: JobListFilter = {}): Promise<readonly Job[]> {
+    if (
+      filter.limit !== undefined &&
+      (!Number.isInteger(filter.limit) || filter.limit < 1 || filter.limit > 100)
+    ) {
+      throw new RangeError("limit must be an integer between 1 and 100");
+    }
     return [...this.#jobs.values()]
       .filter((job) => !filter.queue || job.queue === filter.queue)
       .filter((job) => !filter.status || job.status === filter.status)

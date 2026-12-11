@@ -28,6 +28,16 @@ describe("JobService", () => {
     await expect(service.findById("missing")).resolves.toBeUndefined();
   });
 
+  it("rejects invalid collection limits outside the HTTP API", async () => {
+    const repository = new InMemoryJobRepository();
+    for (const limit of [0, -1, 101, 1.5, Number.NaN]) {
+      await expect(repository.list({ limit })).rejects.toThrow(
+        "limit must be an integer between 1 and 100",
+      );
+    }
+    await expect(repository.list({ limit: 1 })).resolves.toEqual([]);
+  });
+
   it("lists jobs by queue or status in newest-first order", async () => {
     const repository = new InMemoryJobRepository();
     let index = 0;
