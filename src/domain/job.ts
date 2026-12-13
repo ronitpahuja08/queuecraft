@@ -75,6 +75,9 @@ export function createJob(input: CreateJobInput, context: JobCreationContext): J
 
 export function transitionJob(job: Job, command: JobCommand, now: string): Job {
   const timestamp = requireTimestamp(now, "now");
+  if (timestamp < job.updatedAt) {
+    throw new RangeError("transition timestamp must not precede the previous update");
+  }
   switch (command.kind) {
     case "start":
       requireStatus(job, command.kind, "queued");

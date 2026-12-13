@@ -99,6 +99,14 @@ describe("job lifecycle", () => {
     expect(queued.version).toBe(1);
   });
 
+  it("rejects transitions before the previous update", () => {
+    const job = queuedJob();
+    expect(() => transitionJob(job, { kind: "start" }, "2026-11-13T11:59:59Z")).toThrow(
+      "transition timestamp must not precede the previous update",
+    );
+    expect(job.status).toBe("queued");
+  });
+
   it("rejects transitions from terminal states", () => {
     const running = transitionJob(queuedJob(), { kind: "start" }, CREATED_AT);
     const succeeded = transitionJob(running, { kind: "succeed" }, CREATED_AT);
